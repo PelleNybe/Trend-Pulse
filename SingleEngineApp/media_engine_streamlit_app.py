@@ -48,16 +48,9 @@ def main():
     st.caption("Trend Pulse by [Corax CoLAB](https://coraxcolab.com) | Developer: [Pelle](https://github.com/PelleNybe) | [Sponsor](https://buymeacoffee.com/pellenybe)")
 
 
-    try:
-
-        query_params = st.query_params
-        auto_query = query_params.get('query', '')
-        auto_search = query_params.get('auto_search', 'false').lower() == 'true'
-    except AttributeError:
-
-        query_params = st.experimental_get_query_params()
-        auto_query = query_params.get('query', [''])[0]
-        auto_search = query_params.get('auto_search', ['false'])[0].lower() == 'true'
+    query_params = st.query_params
+    auto_query = query_params.get('query', '')
+    auto_search = str(query_params.get('auto_search', 'false')).lower() == 'true'
 
 
 

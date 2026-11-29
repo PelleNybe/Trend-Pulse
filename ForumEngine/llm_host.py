@@ -11,13 +11,14 @@ from json_repair import repair_json
 try:
     from mem0 import Memory
     mem0_available = True
-    # Initialize Mem0 with local SQLite to avoid external dependencies by default
+    # Initialize Mem0 with local on-disk Qdrant to avoid external dependencies by default
     config = {
         "vector_store": {
-            "provider": "chroma",
+            "provider": "qdrant",
             "config": {
                 "collection_name": "forum_host_memory",
-                "path": "./mem0_data"
+                "path": "./mem0_data",
+                "on_disk": True,
             }
         }
     }

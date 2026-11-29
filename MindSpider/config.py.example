@@ -3,7 +3,7 @@
 Stores database connection information and API keys
 """
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from typing import Optional
 from pydantic import Field
 from pathlib import Path
@@ -26,10 +26,11 @@ class Settings(BaseSettings):
     MINDSPIDER_BASE_URL: Optional[str] = Field("https://api.deepseek.com", description="MINDSPIDER APIBaseURL，It is recommended to use the deepseek-chat modelhttps://api.deepseek.com")
     MINDSPIDER_MODEL_NAME: Optional[str] = Field("deepseek-chat", description="MINDSPIDER APIModel name, recommendeddeepseek-chat")
 
-    class Config:
-        env_file = ENV_FILE
-        env_prefix = ""
-        case_sensitive = False
-        extra = "allow"
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE,
+        env_prefix="",
+        case_sensitive=False,
+        extra="allow",
+    )
 
 settings = Settings()

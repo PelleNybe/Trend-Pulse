@@ -38,7 +38,7 @@ flowchart LR
 - **InsightEngine (`InsightEngine/`):** Financial database queries (`TrendPulseDB`), quantitative technical indicators (`pandas-ta`), portfolio optimization & backtesting (`PortfolioOptimizer`, `PortfolioBacktester`), multi-signal financial sentiment scoring (`FinancialSentimentAnalyzer`), and TF-IDF / embedding clustering.
 - **QueryEngine (`QueryEngine/`):** Targeted news and web intelligence via `TavilyNewsAgency` with iterative reflection loops.
 - **MediaEngine (`MediaEngine/`):** Multimodal web and media intelligence via `BochaMultimodalSearch`.
-- **ForumEngine (`ForumEngine/`):** Watches engine logs (`LogMonitor`), moderates structured inter-agent debates via `FinancialCommitteeHost` (`Mem0` long-term memory + LLM directives), and streams events over Redis Pub/Sub.
+- **ForumEngine (`ForumEngine/`):** Watches engine logs (`LogMonitor`), moderates structured inter-agent debates via `FinancialCommitteeHost` (`Mem0` long-term memory backed by local on-disk `Qdrant` + LLM directives), and streams events over Redis Pub/Sub.
 - **ReportEngine (`ReportEngine/`):** Structured intermediate-representation (`IR`) validation, chart/table validation & repair, interactive HTML hydration, and Markdown/PDF report rendering.
 - **MindSpider (`MindSpider/`):** Fetches OHLCV data (`yfinance`), calculates technical indicators, extracts daily market topics from RSS/yfinance feeds, scores topic sentiment, and persists structured tables via SQLAlchemy (`SQLite`, `PostgreSQL`, or `MySQL`).
 
@@ -95,8 +95,11 @@ cd Trend-Pulse
 python3 -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
-# Install Python dependencies
+# Install core Python dependencies
 pip install -r requirements.txt
+
+# (Optional) Install local PyTorch / Transformers / Sentence-Transformers ML stack
+# pip install -r requirements_ml.txt
 
 # Copy environment template and configure keys (including SECRET_KEY)
 cp .env.example .env

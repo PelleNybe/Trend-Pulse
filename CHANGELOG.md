@@ -5,6 +5,19 @@ All notable changes to **Trend Pulse** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security & Dependencies
+- Upgraded all core, ML, and MindSpider dependencies across `requirements.txt`, `requirements_ml.txt`, and `MindSpider/requirements.txt` to their newest compatible versions (Python 3.12+), resolving open Dependabot security alerts (`anyio`, `certifi`, `cryptography`, `filelock`, `fsspec`, `h2`, `hpack`, `idna`, `mem0ai`, `oauthlib`, `Pillow`, `pydantic-settings`, `Pygments`, `pymysql`, `aiomysql`, `python-dotenv`, `python-engineio`, `python-socketio`, `requests`, `sentence-transformers`, `setuptools`, `soupsieve`, `torch`, `transformers`, `urllib3`, `Werkzeug`).
+- Migrated `ForumEngine` Mem0 vector storage (`ForumEngine/llm_host.py`) from `chromadb` (unpatched CVEs) to local on-disk `qdrant-client` (`./mem0_data`).
+- Removed unused `asyncmy` dependency (unpatched CVE) from `MindSpider/requirements.txt`.
+
+### Changed
+- Aligned `Dockerfile` and `.github/workflows/ci.yml` to Python `3.12`.
+- Modernized `MindSpider/config.py.example` to Pydantic v2 `SettingsConfigDict`.
+- Removed deprecated `st.experimental_get_query_params()` fallbacks in `SingleEngineApp/` for Streamlit 1.67+ compatibility.
+- Configured `asyncio_default_fixture_loop_scope = function` in `pytest.ini` for `pytest-asyncio` 1.5+.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

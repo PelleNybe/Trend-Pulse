@@ -1,9 +1,16 @@
 version: 2
 updates:
-  - package-ecosystem: "pip" # Python dependencies
+  - package-ecosystem: "pip" # Python dependencies (root)
     directory: "/"           # Directory containing requirements.txt
     schedule:
       interval: "weekly"     # How often to check for updates
+    assignees:
+      - "PelleNybe"
+
+  - package-ecosystem: "pip" # Python dependencies (MindSpider)
+    directory: "/MindSpider"
+    schedule:
+      interval: "weekly"
     assignees:
       - "PelleNybe"
 
