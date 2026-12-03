@@ -1,7 +1,7 @@
 """
 MindSpider Financial Data & Topic Sentiment Collector.
 
-Fetches OHLCV market data + technical indicators via yfinance and pandas_ta,
+Fetches OHLCV market data + technical indicators via yfinance and pandas/numpy,
 extracts daily topics and sentiment via BroadTopicExtraction and DeepSentimentCrawling,
 and persists structured records to the configured SQLAlchemy database.
 """
@@ -17,8 +17,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote_plus
 
+import numpy as np
 import pandas as pd
-import pandas_ta as ta
 import yfinance as yf
 from loguru import logger
 from sqlalchemy import create_engine
@@ -72,24 +72,43 @@ def resolve_sync_database_url(explicit_url: Optional[str] = None) -> str:
 
 
 def compute_technical_indicators(data: pd.DataFrame) -> pd.DataFrame:
-    """Flatten OHLCV DataFrame and add SMA, RSI, MACD, and Bollinger Bands."""
+    """Flatten OHLCV DataFrame and add SMA, RSI, MACD, and Bollinger Bands using pure pandas/numpy."""
     if data.empty:
         return data
+    data = data.copy()
     if isinstance(data.columns, pd.MultiIndex):
         data.columns = [col[0] for col in data.columns]
 
-    data["SMA_20"] = ta.sma(data["Close"], length=20)
-    data["SMA_50"] = ta.sma(data["Close"], length=50)
-    data["SMA_200"] = ta.sma(data["Close"], length=200)
-    data["RSI_14"] = ta.rsi(data["Close"], length=14)
+    close = pd.to_numeric(data["Close"], errors="coerce")
 
-    macd = ta.macd(data["Close"])
-    if macd is not None and not macd.empty:
-        data = pd.concat([data, macd], axis=1)
+    data["SMA_20"] = close.rolling(window=20).mean()
+    data["SMA_50"] = close.rolling(window=50).mean()
+    data["SMA_200"] = close.rolling(window=200).mean()
 
-    bbands = ta.bbands(data["Close"])
-    if bbands is not None and not bbands.empty:
-        data = pd.concat([data, bbands], axis=1)
+    # Wilder's RSI (14)
+    delta = close.diff()
+    gain = delta.clip(lower=0.0)
+    loss = -delta.clip(upper=0.0)
+    avg_gain = gain.ewm(alpha=1.0 / 14.0, min_periods=14, adjust=False).mean()
+    avg_loss = loss.ewm(alpha=1.0 / 14.0, min_periods=14, adjust=False).mean()
+    rs = avg_gain / avg_loss.replace(0.0, np.nan)
+    data["RSI_14"] = 100.0 - (100.0 / (1.0 + rs))
+
+    # Standard MACD (12, 26, 9)
+    ema_12 = close.ewm(span=12, adjust=False).mean()
+    ema_26 = close.ewm(span=26, adjust=False).mean()
+    macd_line = ema_12 - ema_26
+    signal_line = macd_line.ewm(span=9, adjust=False).mean()
+    data["MACD_12_26_9"] = macd_line
+    data["MACDs_12_26_9"] = signal_line
+    data["MACDh_12_26_9"] = macd_line - signal_line
+
+    # Bollinger Bands (20, 2.0)
+    bb_mid = close.rolling(window=20).mean()
+    bb_std = close.rolling(window=20).std(ddof=0)
+    data["BBL_20_2.0"] = bb_mid - 2.0 * bb_std
+    data["BBM_20_2.0"] = bb_mid
+    data["BBU_20_2.0"] = bb_mid + 2.0 * bb_std
 
     return data
 

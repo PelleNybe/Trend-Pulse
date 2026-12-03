@@ -135,13 +135,21 @@ python MindSpider/main.py --ticker SPY --complete
 python MindSpider/main.py --status
 ```
 
-### 4. Containerized Deployment
+### 4. Production & Containerized Deployment
+
+Set `SECRET_KEY`, `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, and `CORS_ALLOWED_ORIGINS` (your production domain, e.g. `https://trendpulse.example.com`) in `.env`, then start via Docker Compose (runs Gunicorn + `eventlet` as non-root `appuser` with container healthchecks):
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-Kubernetes manifests are available under [`k8s/`](k8s/).
+Or run locally in production mode with Gunicorn:
+
+```bash
+PRODUCTION=1 ./start_app.sh
+```
+
+Kubernetes manifests (with liveness/readiness probes, resource limits, and `runAsNonRoot`) are available under [`k8s/`](k8s/).
 
 ---
 

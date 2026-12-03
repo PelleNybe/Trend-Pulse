@@ -14,10 +14,14 @@ spec:
       labels:
         app: trendpulse
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
       containers:
       - name: trendpulse
-        image: trendpulse:latest
-        imagePullPolicy: IfNotPresent
+        image: ghcr.io/pellenybe/trend-pulse:latest
+        imagePullPolicy: Always
         ports:
         - containerPort: 5000
         envFrom:
@@ -25,6 +29,29 @@ spec:
             name: trendpulse-config
         - secretRef:
             name: trendpulse-secrets
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "512Mi"
+          limits:
+            cpu: "2000m"
+            memory: "2Gi"
+        livenessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 30
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /api/health
+            port: 5000
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
         volumeMounts:
         - mountPath: /app/mem0_data
           name: mem0-data

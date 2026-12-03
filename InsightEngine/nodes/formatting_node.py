@@ -38,7 +38,7 @@ class ReportFormattingNode(BaseNode):
                     isinstance(item, dict) and "title" in item and "paragraph_latest_state" in item
                     for item in data
                 )
-            except:
+            except (json.JSONDecodeError, TypeError, ValueError):
                 return False
         elif isinstance(input_data, list):
             return all(

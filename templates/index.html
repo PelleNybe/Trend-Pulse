@@ -2721,8 +2721,9 @@ function initSwarmMatrixGraph() {
                         iframe = lazyLoadIframe(app);
                     }
                     if (iframe) {
-                        // URL
-                        const searchUrl = `http://${window.location.hostname}:${ports[app]}?query=${encodeURIComponent(query)}&auto_search=true`;
+                        // Build protocol-aware engine URL (supports HTTPS reverse proxies without Mixed Content)
+                        const engineProto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+                        const searchUrl = `${engineProto}//${window.location.hostname}:${ports[app]}?query=${encodeURIComponent(query)}&auto_search=true`;
                         console.log(` ${app} : ${searchUrl}`);
                         // iframe,
                         const currentSrc = iframe.src || '';
@@ -3124,7 +3125,8 @@ function getConsoleContainer() {
             }
             const content = document.getElementById('embeddedContent');
             const iframe = document.createElement('iframe');
-            iframe.src = `http://${window.location.hostname}:${ports[app]}`;
+            const engineProto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+            iframe.src = `${engineProto}//${window.location.hostname}:${ports[app]}`;
             iframe.style.width = '100%';
             iframe.style.height = '100%';
             iframe.style.border = 'none';

@@ -71,10 +71,17 @@ COPY . .
 # Generate typed config.py from .env so container startup never fails on missing config
 RUN python generate_config.py
 
-# Ensure runtime directories exist even if ignored in build context
-RUN mkdir -p /ms-playwright logs final_reports insight_engine_streamlit_reports media_engine_streamlit_reports query_engine_streamlit_reports
+# Ensure runtime directories exist and transfer ownership to non-root user
+RUN useradd --create-home --uid 1000 --shell /bin/bash appuser \
+    && mkdir -p /ms-playwright logs mem0_data final_reports insight_engine_streamlit_reports media_engine_streamlit_reports query_engine_streamlit_reports \
+    && chown -R appuser:appuser /app /ms-playwright
+
+USER appuser
 
 EXPOSE 5000 8501 8502 8503
 
-# Default command launches the Flask orchestrator which starts Streamlit agents
-CMD ["python", "app.py"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:5000/api/health || exit 1
+
+# Production WSGI/WebSocket server via Gunicorn + eventlet (1 worker preserves Socket.IO & subprocess state)
+CMD ["gunicorn", "--worker-class", "eventlet", "--workers", "1", "--bind", "0.0.0.0:5000", "--timeout", "120", "--graceful-timeout", "30", "--access-logfile", "-", "--error-logfile", "-", "app:app"]

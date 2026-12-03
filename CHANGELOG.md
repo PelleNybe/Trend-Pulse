@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Production Hardening & Performance
+- **Gunicorn + Non-Root Container (`Dockerfile`, `start_app.sh`):** Switched Docker entrypoint from Flask dev server to Gunicorn (`eventlet` worker), added non-root `appuser` (UID 1000) and container `HEALTHCHECK` against `/api/health`.
+- **Docker Compose & Kubernetes (`docker-compose.yml`, `k8s/trendpulse-deployment.yaml`):** Added `healthcheck` definitions and `service_healthy` startup ordering, updated K8s image to `ghcr.io/pellenybe/trend-pulse:latest`, and added `livenessProbe`, `readinessProbe`, resource limits, and `runAsNonRoot`.
+- **Security & Proxy Support (`app.py`, `.env.example`, `templates/index.html`):**
+  - Masked all sensitive config keys (`*KEY*`, `*SECRET*`, `*PASSWORD*`, `*TOKEN*`) in `GET /api/config` and protected them from being overwritten by masked placeholders in `POST /api/config`.
+  - Added `ProxyFix` (`TRUST_PROXY_COUNT`) for accurate client IPs behind reverse proxies, documented `CORS_ALLOWED_ORIGINS` in `.env.example`, and made engine iframe URLs protocol-aware (`https:`/`http:`) to avoid Mixed Content errors.
+- **Caching, Shutdown & Indicators (`app.py`, `MindSpider/main.py`):**
+  - Bounded `API_CACHE` (max 256 entries), included `request.args` in cache keys, prevented caching HTTP `>= 400` error responses, and added stale-IP eviction to `check_rate_limit`.
+  - Added `SIGTERM` graceful shutdown handling and guarded shutdown logging when `stderr` is closed.
+  - Replaced `pandas-ta` in `MindSpider/main.py` with native `pandas`/`numpy` calculations (eliminating `numba`/`llvmlite` overhead and `Pandas4Warning` deprecations).
+- **Assets & CI (`static/image/`, `.github/workflows/ci.yml`):** Compressed landing-page PNGs from ~17.4 MB to ~529 KB (-97%), replaced bare `except:` blocks, and added `ruff` + `pip-audit` checks to CI.
+
 ### Security & Dependencies
 - Upgraded all core, ML, and MindSpider dependencies across `requirements.txt`, `requirements_ml.txt`, and `MindSpider/requirements.txt` to their newest compatible versions (Python 3.12+), resolving open Dependabot security alerts (`anyio`, `certifi`, `cryptography`, `filelock`, `fsspec`, `h2`, `hpack`, `idna`, `mem0ai`, `oauthlib`, `Pillow`, `pydantic-settings`, `Pygments`, `pymysql`, `aiomysql`, `python-dotenv`, `python-engineio`, `python-socketio`, `requests`, `sentence-transformers`, `setuptools`, `soupsieve`, `torch`, `transformers`, `urllib3`, `Werkzeug`).
 - Migrated `ForumEngine` Mem0 vector storage (`ForumEngine/llm_host.py`) from `chromadb` (unpatched CVEs) to local on-disk `qdrant-client` (`./mem0_data`).

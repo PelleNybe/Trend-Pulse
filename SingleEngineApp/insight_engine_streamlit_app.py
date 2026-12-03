@@ -256,7 +256,8 @@ def display_results(agent: TrendPulseAgent, final_report: str):
             from InsightEngine.tools.technical_indicators import TechnicalIndicators
             from InsightEngine.tools.search import extract_symbol_from_keyword
 
-            default_ticker = extract_symbol_from_keyword(auto_query) if auto_query else "SPY"
+            active_query = str(st.query_params.get("query", "") or "")
+            default_ticker = extract_symbol_from_keyword(active_query) if active_query else "SPY"
             ticker_input = st.text_input("Ticker Symbol", value=default_ticker, key="quant_ticker_input").strip().upper() or "SPY"
             market_df = TechnicalIndicators.fetch_data(ticker_input, period="6mo")
 

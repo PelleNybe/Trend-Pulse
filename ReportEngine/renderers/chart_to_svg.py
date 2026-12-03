@@ -619,7 +619,7 @@ class ChartToSVGConverter:
 
                                 if fill:
                                     ax.fill_between(x_smooth, y_smooth, alpha=0.2, color=background_color)
-                            except:
+                            except Exception:
 
                                 line, = ax.plot(x_data, dataset_data, marker='o', label=label,
                                               color=border_color, linewidth=2, markersize=6)

@@ -29,10 +29,19 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install ruff pip-audit
 
       - name: Generate typed configuration
         run: |
           python generate_config.py
+
+      - name: Lint critical issues with Ruff
+        run: |
+          ruff check --select E9,F63,F7,F82,E722 app.py generate_config.py InsightEngine MediaEngine QueryEngine ReportEngine ForumEngine MindSpider SingleEngineApp utils tests
+
+      - name: Audit installed dependencies for known vulnerabilities
+        run: |
+          pip-audit --progress-spinner off
 
       - name: Compile-check Python sources
         run: |

@@ -79,24 +79,50 @@ except ImportError as e:
 
 
 import time
+import signal
 from collections import defaultdict, deque
+from werkzeug.middleware.proxy_fix import ProxyFix
+
 request_counts = defaultdict(deque)
 RATE_LIMIT_WINDOW = 60
 RATE_LIMIT_MAX_REQUESTS = 30
+RATE_LIMIT_MAX_TRACKED_IPS = 10000
 
 def check_rate_limit(ip):
     now = time.time()
+    # Evict stale IP buckets periodically to prevent unbounded memory growth
+    if len(request_counts) > RATE_LIMIT_MAX_TRACKED_IPS:
+        stale_ips = [
+            k for k, dq in list(request_counts.items())
+            if not dq or now - dq[-1] >= RATE_LIMIT_WINDOW
+        ]
+        for k in stale_ips:
+            request_counts.pop(k, None)
+
+    bucket = request_counts[ip]
     # OPTIMIZATION: Use deque with O(1) amortized left pops instead of O(N) list comprehension
     # to drop old timestamps, improving rate limiter performance under heavy load.
-    while request_counts[ip] and now - request_counts[ip][0] >= RATE_LIMIT_WINDOW:
-        request_counts[ip].popleft()
+    while bucket and now - bucket[0] >= RATE_LIMIT_WINDOW:
+        bucket.popleft()
 
-    if len(request_counts[ip]) >= RATE_LIMIT_MAX_REQUESTS:
+    if len(bucket) >= RATE_LIMIT_MAX_REQUESTS:
         return False
-    request_counts[ip].append(now)
+    bucket.append(now)
     return True
 
 app = Flask(__name__)
+
+# Honor reverse proxy headers (X-Forwarded-For, X-Forwarded-Proto, X-Forwarded-Host)
+# when deployed behind Nginx, Traefik, Cloudflare, or Kubernetes Ingress.
+_trust_proxy_count = int(os.environ.get("TRUST_PROXY_COUNT", "1"))
+if _trust_proxy_count > 0:
+    app.wsgi_app = ProxyFix(
+        app.wsgi_app,
+        x_for=_trust_proxy_count,
+        x_proto=_trust_proxy_count,
+        x_host=_trust_proxy_count,
+        x_prefix=_trust_proxy_count,
+    )
 
 
 @app.after_request
@@ -744,8 +770,13 @@ STREAMLIT_SCRIPTS = {
 }
 
 def _log_shutdown_step(message: str):
-    """Unified recording of shutdown steps，Easy to troubleshoot。"""
-    logger.info(f"[Shutdown] {message}")
+    """Unified recording of shutdown steps, safe even if stderr is closed at interpreter exit."""
+    try:
+        if sys.stderr is None or getattr(sys.stderr, "closed", False):
+            return
+        logger.info(f"[Shutdown] {message}")
+    except (ValueError, OSError):
+        pass
 
 
 def _describe_running_children():
@@ -1164,32 +1195,61 @@ def _start_async_shutdown(cleanup_timeout: float = 3.0):
     threading.Thread(target=_cleanup_and_exit, daemon=True).start()
 
 
+def _handle_sigterm(signum, frame):
+    """Gracefully clean up child processes when Docker/Kubernetes sends SIGTERM."""
+    _log_shutdown_step(f"Received signal {signum}, cleaning up child processes...")
+    try:
+        cleanup_processes()
+    except Exception:
+        pass
+    raise SystemExit(0)
+
+
 atexit.register(cleanup_processes)
+if threading.current_thread() is threading.main_thread():
+    try:
+        signal.signal(signal.SIGTERM, _handle_sigterm)
+    except (ValueError, OSError):
+        pass
 
 
 API_CACHE = {}
+API_CACHE_MAX_SIZE = 256
+
+
+def _is_cacheable_response(result) -> bool:
+    """Return True only when the Flask view returned a successful (< 400) response."""
+    if isinstance(result, tuple) and len(result) >= 2:
+        status = result[1]
+        if isinstance(status, int):
+            return status < 400
+    status_code = getattr(result, "status_code", None)
+    if isinstance(status_code, int):
+        return status_code < 400
+    return True
+
 
 def cache_json_response(ttl_seconds=60):
     def decorator(func):
-        # from functools import wraps (hoisted)
-        # import time, threading (hoisted)
-        # from flask import make_response (hoisted)
         @wraps(func)
         def wrapper(*args, **kwargs):
-            cache_key = f"{func.__name__}_{str(args)}_{str(kwargs)}"
+            query_key = tuple(sorted(request.args.items())) if request else ()
+            cache_key = f"{func.__name__}_{args}_{kwargs}_{query_key}"
             current_time = time.time()
 
             if cache_key in API_CACHE:
                 cached_time, cached_result = API_CACHE[cache_key]
                 if current_time - cached_time < ttl_seconds:
                     return cached_result
-
-            # Remove cleanup loop to prevent premature eviction of other endpoints' entries from the shared global cache.
-            # (Eviction logic should ideally be handled by a dedicated thread or maxsize limit, not per endpoint execution)
+                API_CACHE.pop(cache_key, None)
 
             result = func(*args, **kwargs)
-            # Only cache successful responses
-            API_CACHE[cache_key] = (current_time, result)
+            if _is_cacheable_response(result):
+                if len(API_CACHE) >= API_CACHE_MAX_SIZE:
+                    # Evict the oldest entry to keep cache memory bounded
+                    oldest_key = min(API_CACHE, key=lambda k: API_CACHE[k][0])
+                    API_CACHE.pop(oldest_key, None)
+                API_CACHE[cache_key] = (current_time, result)
             return result
         return wrapper
     return decorator
@@ -2561,36 +2621,53 @@ def api_system_shutdown():
             "message": f"System shutdown partially failed. Stopped: {stopped}, Failed: {failed}"
         }), 500
 
+_SENSITIVE_KEY_MARKERS = ("KEY", "SECRET", "PASSWORD", "TOKEN")
+_MASKED_SECRET_VALUE = "********"
+
+
+def _is_sensitive_config_key(key: str) -> bool:
+    upper = key.upper()
+    return any(marker in upper for marker in _SENSITIVE_KEY_MARKERS)
+
+
+def _mask_sensitive_config(config_vals: dict | None) -> dict | None:
+    if not config_vals:
+        return config_vals
+    masked = dict(config_vals)
+    for k, v in masked.items():
+        if v and _is_sensitive_config_key(k):
+            masked[k] = _MASKED_SECRET_VALUE
+    return masked
+
+
 @app.route('/api/config', methods=['GET'])
 @admin_required
 def get_config():
-    # Return minimal system config to satisfy frontend
+    # Return minimal system config to satisfy frontend (with all secrets masked)
     config_vals = read_config_values()
     if config_vals is None:
         config_vals = {k: '' for k in CONFIG_KEYS}
 
-    # Hide actual ADMIN_API_KEY
-    if 'ADMIN_API_KEY' in config_vals and config_vals['ADMIN_API_KEY']:
-        config_vals['ADMIN_API_KEY'] = '********'
-
     return jsonify({
         "success": True,
-        "config": config_vals
+        "config": _mask_sensitive_config(config_vals)
     })
 
 @app.route('/api/config', methods=['POST'])
 @admin_required
 def update_config():
     updates = request.json
-    if not updates:
+    if not updates or not isinstance(updates, dict):
         return jsonify({"success": False, "message": "No data provided"}), 400
 
-    # Prevent updating ADMIN_API_KEY if it's the masked value
-    if 'ADMIN_API_KEY' in updates and updates['ADMIN_API_KEY'] == '********':
-        del updates['ADMIN_API_KEY']
+    # Preserve existing secrets when the frontend echoes back the masked placeholder
+    sanitized_updates = {
+        k: v for k, v in updates.items()
+        if not (_is_sensitive_config_key(k) and v == _MASKED_SECRET_VALUE)
+    }
 
     try:
-        write_config_values(updates)
+        write_config_values(sanitized_updates)
 
         # Optionally reload settings here or just return success
         try:
@@ -2599,10 +2676,7 @@ def update_config():
         except ImportError:
             pass
 
-        new_config = read_config_values()
-        if new_config and 'ADMIN_API_KEY' in new_config and new_config['ADMIN_API_KEY']:
-            new_config['ADMIN_API_KEY'] = '********'
-
+        new_config = _mask_sensitive_config(read_config_values())
         return jsonify({"success": True, "config": new_config})
     except Exception as e:
         app.logger.error(f"Error updating config: {e}")

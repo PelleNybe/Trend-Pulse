@@ -203,3 +203,72 @@ def test_mem0_nexus_and_oracle_endpoints(flask_client, tmp_path):
         sim_json = sim_resp.get_json()
         assert sim_json["success"] is True
         assert "total_return" in sim_json["metrics"]
+
+
+def test_config_masks_all_sensitive_keys_and_preserves_masked_post(flask_client):
+    client, trendpulse_app = flask_client
+    fake_cfg = {
+        "HOST": "0.0.0.0",
+        "SECRET_KEY": "super-secret-value",
+        "ADMIN_API_KEY": "admin-secret",
+        "DB_PASSWORD": "pg-password",
+        "TAVILY_API_KEY": "tvly-12345",
+        "INSIGHT_ENGINE_MODEL_NAME": "gpt-4o",
+    }
+    headers = {"X-API-Key": "admin-secret"}
+    with patch.object(trendpulse_app, "read_config_values", return_value=fake_cfg):
+        resp = client.get("/api/config", headers=headers)
+        assert resp.status_code == 200
+        cfg = resp.get_json()["config"]
+        assert cfg["HOST"] == "0.0.0.0"
+        assert cfg["INSIGHT_ENGINE_MODEL_NAME"] == "gpt-4o"
+        assert cfg["SECRET_KEY"] == "********"
+        assert cfg["ADMIN_API_KEY"] == "********"
+        assert cfg["DB_PASSWORD"] == "********"
+        assert cfg["TAVILY_API_KEY"] == "********"
+
+    written = {}
+    with (
+        patch.object(trendpulse_app, "write_config_values", side_effect=lambda u: written.update(u)),
+        patch.object(trendpulse_app, "read_config_values", return_value=fake_cfg),
+    ):
+        post_resp = client.post(
+            "/api/config",
+            headers=headers,
+            json={
+                "HOST": "127.0.0.1",
+                "SECRET_KEY": "********",
+                "DB_PASSWORD": "********",
+                "TAVILY_API_KEY": "new-tavily-key",
+            },
+        )
+        assert post_resp.status_code == 200
+        assert written == {"HOST": "127.0.0.1", "TAVILY_API_KEY": "new-tavily-key"}
+
+
+def test_cache_json_response_respects_query_args_and_skips_errors(flask_client):
+    _, trendpulse_app = flask_client
+    trendpulse_app.API_CACHE.clear()
+    calls = []
+
+    @trendpulse_app.cache_json_response(ttl_seconds=60)
+    def sample_view():
+        ticker = trendpulse_app.request.args.get("ticker", "SPY")
+        calls.append(ticker)
+        if ticker == "ERR":
+            return trendpulse_app.jsonify({"error": True}), 500
+        return trendpulse_app.jsonify({"ticker": ticker})
+
+    with trendpulse_app.app.test_request_context("/test?ticker=AAPL"):
+        sample_view()
+    with trendpulse_app.app.test_request_context("/test?ticker=AAPL"):
+        sample_view()
+    with trendpulse_app.app.test_request_context("/test?ticker=NVDA"):
+        sample_view()
+    with trendpulse_app.app.test_request_context("/test?ticker=ERR"):
+        sample_view()
+    with trendpulse_app.app.test_request_context("/test?ticker=ERR"):
+        sample_view()
+
+    # AAPL cached once, NVDA separate cache key, ERR never cached (called twice)
+    assert calls == ["AAPL", "NVDA", "ERR", "ERR"]
