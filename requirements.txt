@@ -6,7 +6,7 @@ gunicorn>=27.0.1
 eventlet>=0.41.3
 python-socketio>=5.18.1
 python-engineio>=4.15.1
-streamlit>=1.67.0
+streamlit>=1.68.0
 
 # Configuration, Logging & Utilities
 pydantic-settings>=2.16.3
