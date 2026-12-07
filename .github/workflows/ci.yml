@@ -21,7 +21,7 @@ jobs:
           cache: 'pip'
 
       - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '20'
 
@@ -45,7 +45,7 @@ jobs:
 
       - name: Compile-check Python sources
         run: |
-          python -m compileall -q app.py generate_config.py InsightEngine MediaEngine QueryEngine ReportEngine ForumEngine MindSpider utils tests
+          python -m compileall -q app.py generate_config.py InsightEngine MediaEngine QueryEngine ReportEngine ForumEngine MindSpider SingleEngineApp utils tests
 
       - name: Check JS syntax across templates and static assets
         run: |

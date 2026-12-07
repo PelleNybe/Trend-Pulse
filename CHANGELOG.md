@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Assets & CI (`static/image/`, `.github/workflows/ci.yml`):** Compressed landing-page PNGs from ~17.4 MB to ~529 KB (-97%), replaced bare `except:` blocks, and added `ruff` + `pip-audit` checks to CI.
 
 ### Security & Dependencies
+- Synced and upgraded Python & GitHub Actions dependencies across `requirements.txt`, `requirements_ml.txt`, `MindSpider/requirements.txt`, `.github/workflows/ci.yml`, and `.github/workflows/docker_ci.yml` (`numpy>=2.5.5`, `pandas>=3.1.2`, `openai>=3.62.0`, `streamlit>=1.68.0`, `soupsieve>=4.1.4`, `json-repair>=0.64.10`, `PyYAML>=6.0.4`, `tqdm>=4.70.1`, `httpx>=0.29.0`, `tenacity>=9.2.1`, `actions/setup-node@v6`, `docker/login-action@v4`).
 - Upgraded all core, ML, and MindSpider dependencies across `requirements.txt`, `requirements_ml.txt`, and `MindSpider/requirements.txt` to their newest compatible versions (Python 3.12+), resolving open Dependabot security alerts (`anyio`, `certifi`, `cryptography`, `filelock`, `fsspec`, `h2`, `hpack`, `idna`, `mem0ai`, `oauthlib`, `Pillow`, `pydantic-settings`, `Pygments`, `pymysql`, `aiomysql`, `python-dotenv`, `python-engineio`, `python-socketio`, `requests`, `sentence-transformers`, `setuptools`, `soupsieve`, `torch`, `transformers`, `urllib3`, `Werkzeug`).
 - Migrated `ForumEngine` Mem0 vector storage (`ForumEngine/llm_host.py`) from `chromadb` (unpatched CVEs) to local on-disk `qdrant-client` (`./mem0_data`).
 - Removed unused `asyncmy` dependency (unpatched CVE) from `MindSpider/requirements.txt`.
