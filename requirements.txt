@@ -57,7 +57,7 @@ cryptography>=50.0.2
 # Security Floor Pins for Transitive Dependencies
 anyio>=4.16.0
 certifi>=2026.11.20
-filelock>=4.3.2
+filelock>=4.3.3
 h2>=4.4.1
 hpack>=4.2.0
 idna>=3.20
