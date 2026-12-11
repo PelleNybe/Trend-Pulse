@@ -1,7 +1,7 @@
 # MindSpider Market Data, News & Sentiment Persistence Dependencies
 
 # Database Drivers & ORM
-SQLAlchemy>=2.1.9
+SQLAlchemy>=2.1.10
 pymysql>=1.2.4
 aiomysql>=0.3.2
 aiosqlite>=0.22.1
