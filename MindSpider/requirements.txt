@@ -7,7 +7,7 @@ aiomysql>=0.3.2
 aiosqlite>=0.22.1
 asyncpg>=0.32.0
 psycopg2-binary>=2.9.13
-cryptography>=50.0.2
+cryptography>=51.0.1
 
 # Market Data, Feeds & Quantitative Analysis
 yfinance>=1.8.0
