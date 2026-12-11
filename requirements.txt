@@ -26,7 +26,7 @@ feedparser>=6.0.14
 playwright>=1.65.2
 
 # LLM, Search & Agentic Memory
-openai>=3.62.0
+openai>=3.66.0
 tavily-python>=0.8.5
 redis>=8.2.0
 mem0ai>=2.2.1
