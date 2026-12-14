@@ -4,7 +4,6 @@ Log Monitor - Real-time monitoring of SummaryNode output in three log files
 
 import time, threading
 from .redis_pubsub import event_bus
-import threading
 from pathlib import Path
 from datetime import datetime, timezone
 import re
@@ -104,7 +103,7 @@ class LogMonitor:
         except Exception as e:
             logger.exception(f"ForumEngine: Failed to clear forum.log: {e}")
    
-    def write_to_forum_log(self, content: str, source: str = None):
+    def write_to_forum_log(self, content: str, source: Optional[str] = None):
         """Write content toforum.log（Thread safety）"""
         try:
             with self.write_lock:
@@ -492,8 +491,10 @@ class LogMonitor:
                     
             elif is_target and self.is_valuable_content(line):
 
-                clean_content = self._clean_content_tags(self.extract_node_content(line), app_name)
-                captured_contents.append(f"{clean_content}")
+                node_content = self.extract_node_content(line)
+                if node_content:
+                    clean_content = self._clean_content_tags(node_content, app_name)
+                    captured_contents.append(f"{clean_content}")
                     
             elif self.capturing_json[app_name]:
 
@@ -758,7 +759,7 @@ class LogMonitor:
             logger.exception(f"ForumEngine: Failed to read forum.log: {e}")
             return []
 
-    def fix_json_string(self, json_text: str) -> str:
+    def fix_json_string(self, json_text: str) -> Optional[str]:
         """Fix common issues in JSON strings，Especially unescaped double quotes"""
         try:
 

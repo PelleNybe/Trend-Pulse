@@ -195,7 +195,7 @@ def with_graceful_retry(config: RetryConfig = None, default_return=None):
                         if attempt == config.max_retries:
                             logger.warning(f"non-criticalAPI {func.__name__} exist {config.max_retries + 1} Still failed after attempts")
                             logger.warning(f"final error: {str(e)}")
-                            logger.info(f"Return to default values ​​to ensure the system continues to operate: {default_return}")
+                            logger.info(f"Return to default values to ensure the system continues to operate: {default_return}")
                             return default_return
 
                         delay = min(
@@ -210,7 +210,7 @@ def with_graceful_retry(config: RetryConfig = None, default_return=None):
                     
                     except Exception as e:
                         logger.warning(f"non-criticalAPI {func.__name__} A non-retryable exception was encountered: {str(e)}")
-                        logger.info(f"Return to default values ​​to ensure the system continues to operate: {default_return}")
+                        logger.info(f"Return to default values to ensure the system continues to operate: {default_return}")
                         return default_return
 
                 return default_return
@@ -233,7 +233,7 @@ def with_graceful_retry(config: RetryConfig = None, default_return=None):
                         if attempt == config.max_retries:
                             logger.warning(f"non-criticalAPI {func.__name__} exist {config.max_retries + 1} Still failed after attempts")
                             logger.warning(f"final error: {str(e)}")
-                            logger.info(f"Return to default values ​​to ensure the system continues to operate: {default_return}")
+                            logger.info(f"Return to default values to ensure the system continues to operate: {default_return}")
                             return default_return
 
                         delay = min(
@@ -248,7 +248,7 @@ def with_graceful_retry(config: RetryConfig = None, default_return=None):
                     
                     except Exception as e:
                         logger.warning(f"non-criticalAPI {func.__name__} A non-retryable exception was encountered: {str(e)}")
-                        logger.info(f"Return to default values ​​to ensure the system continues to operate: {default_return}")
+                        logger.info(f"Return to default values to ensure the system continues to operate: {default_return}")
                         return default_return
                 
                 return default_return

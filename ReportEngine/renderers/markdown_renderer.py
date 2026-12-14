@@ -317,8 +317,7 @@ class MarkdownRenderer:
             text = _get_cell_text(cell)
             header_keywords = {
                 "time", "date", "name", "type", "state", "quantity", "Amount", "Proportion", "index",
-                "platform", "channel", "source", "describe", "illustrate", "Remark", "serial number", "serial number",
-                "event", "key", "data", "support", "reaction", "market", "emotion", "node",
+                "platform", "channel", "source", "describe", "illustrate", "Remark", "serial number", "event", "key", "data", "support", "reaction", "market", "emotion", "node",
                 "Dimensions", "Main points", "Details", "Label", "Influence", "trend", "weight", "category",
                 "Info", "content", "style", "Preference", "main", "user", "core", "feature",
                 "Classification", "scope", "object", "project", "stage", "cycle", "frequency", "grade",

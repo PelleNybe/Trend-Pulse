@@ -78,7 +78,6 @@ except ImportError as e:
     REPORT_ENGINE_AVAILABLE = False
 
 
-import time
 import signal
 from collections import defaultdict, deque
 from werkzeug.middleware.proxy_fix import ProxyFix

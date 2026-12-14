@@ -257,7 +257,8 @@ class TrendPulseAgent:
             _message_parts = [f"  - turn up {len(search_results)} search results"]
             for j, result in enumerate(search_results, 1):
                 date_info = f" (Posted in: {result.get('published_date', 'N/A')})" if result.get('published_date') else ""
-                _message_parts.append(f"\n    {j}. {result['title'][:50]}...{date_info}")
+                title_preview = str(result.get('title') or '')[:50]
+                _message_parts.append(f"\n    {j}. {title_preview}...{date_info}")
             logger.info("".join(_message_parts))
         else:
             logger.info("  - No search results found")
@@ -340,7 +341,8 @@ class TrendPulseAgent:
                 _message_parts = [f"    turn up {len(search_results)} Reflection search results"]
                 for j, result in enumerate(search_results, 1):
                     date_info = f" (Posted in: {result.get('published_date', 'N/A')})" if result.get('published_date') else ""
-                    _message_parts.append(f"\n      {j}. {result['title'][:50]}...{date_info}")
+                    title_preview = str(result.get('title') or '')[:50]
+                    _message_parts.append(f"\n      {j}. {title_preview}...{date_info}")
                 logger.info("".join(_message_parts))
             else:
                 logger.info("    No reflection search results found")
@@ -461,7 +463,7 @@ class AnspireSearchAgent(TrendPulseAgent):
         logger.info(f"useLLM: {self.llm_client.get_model_info()}")
         logger.info(f"Search toolset: AnspireSearch")
 
-    def execute_search_tool(self, tool_name: str, query: str, **kwargs) -> AnspireResponse:
+    def execute_search_tool(self, tool_name: str, query: str, **kwargs) -> AnspireResponse | BochaResponse:
 
         """
         Execute the specified search tool

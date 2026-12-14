@@ -631,7 +631,7 @@ class PDFRenderer:
                 canvas_pattern = rf'<canvas[^>]+data-config-id="{re.escape(config_id)}"[^>]*></canvas>'
 
 
-                html, replaced = re.subn(canvas_pattern, lambda m: svg_html, html, count=1)
+                html, replaced = re.subn(canvas_pattern, lambda _m, s=svg_html: s, html, count=1)
                 if replaced:
                     logger.debug(f"Chart replaced {widget_id} The canvas isSVG")
                 else:
@@ -746,7 +746,7 @@ class PDFRenderer:
             config_id = match.group(1)
             canvas_pattern = rf'<canvas[^>]+data-config-id="{re.escape(config_id)}"[^>]*></canvas>'
 
-            html, replaced = re.subn(canvas_pattern, lambda m: img_html, html, count=1)
+            html, replaced = re.subn(canvas_pattern, lambda _m, s=img_html: s, html, count=1)
             if replaced:
                 logger.debug(f"Replaced word cloud {widget_id} Canvas as PNG image")
             else:
@@ -795,21 +795,21 @@ class PDFRenderer:
 
             inline_pattern = rf'<span class="math-inline"[^>]*data-math-id="{re.escape(math_id)}"[^>]*>.*?</span>'
             if re.search(inline_pattern, html, re.DOTALL):
-                html = re.sub(inline_pattern, lambda m: svg_inline_html, html, count=1)
+                html = re.sub(inline_pattern, lambda _m, s=svg_inline_html: s, html, count=1)
                 replaced = True
             else:
                 block_pattern = rf'<div class="math-block"[^>]*data-math-id="{re.escape(math_id)}"[^>]*>.*?</div>'
                 if re.search(block_pattern, html, re.DOTALL):
-                    html = re.sub(block_pattern, lambda m: svg_block_html, html, count=1)
+                    html = re.sub(block_pattern, lambda _m, s=svg_block_html: s, html, count=1)
                     replaced = True
 
 
             if not replaced:
-                html, sub_inline = re.subn(r'<span class="math-inline">[^<]*</span>', lambda m: svg_inline_html, html, count=1)
+                html, sub_inline = re.subn(r'<span class="math-inline">[^<]*</span>', lambda _m, s=svg_inline_html: s, html, count=1)
                 if sub_inline:
                     replaced = True
                 else:
-                    html, sub_block = re.subn(r'<div class="math-block">\$\$[^$]*\$\$</div>', lambda m: svg_block_html, html, count=1)
+                    html, sub_block = re.subn(r'<div class="math-block">\$\$[^$]*\$\$</div>', lambda _m, s=svg_block_html: s, html, count=1)
                     if sub_block:
                         replaced = True
 

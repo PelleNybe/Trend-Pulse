@@ -38,8 +38,6 @@ def get_cached_ticker_info(symbol: str) -> dict:
         logger.warning(f"Failed to fetch info for {symbol}: {e}")
         return {}
 
-import pandas as pd
-import numpy as np
 
 # Import real or simulated financial tools (e.g., yfinance)
 
@@ -78,6 +76,7 @@ class DBResponse:
     results: List[QueryResult] = field(default_factory=list)
     results_count: int = 0
     error_message: Optional[str] = None
+    metadata: Optional[Dict[str, Any]] = None
 
 
 def extract_symbol_from_keyword(keyword: str) -> str:

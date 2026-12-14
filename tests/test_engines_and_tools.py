@@ -158,3 +158,17 @@ def test_token_tracker_and_webhook_alerter():
         alerter = WebhookAlerter()
         assert alerter.trigger_alert("Signal", "NVDA breakout", level="info", data={"price": 120}) is True
         mock_post.assert_called_once()
+
+
+def test_db_response_accepts_metadata():
+    from InsightEngine.tools.search import DBResponse
+
+    resp = DBResponse(
+        tool_name="analyze_sentiment",
+        parameters={"texts": ["NVDA beats earnings expectations"]},
+        results=[],
+        results_count=0,
+        metadata={"sentiment": "positive"},
+    )
+    assert resp.tool_name == "analyze_sentiment"
+    assert resp.metadata == {"sentiment": "positive"}

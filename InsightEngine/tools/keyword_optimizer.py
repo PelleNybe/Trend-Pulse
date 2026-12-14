@@ -255,7 +255,7 @@ output：
 
         cleaned_keywords = []
         for keyword in keywords[:20]:
-            keyword = keyword.strip().strip('"\'""''')
+            keyword = keyword.strip().strip('"\'“”‘’')
             if keyword and len(keyword) <= 20:
                 cleaned_keywords.append(keyword)
         
@@ -273,7 +273,7 @@ output：
         
         for keyword in keywords:
             if isinstance(keyword, str):
-                keyword = keyword.strip().strip('"\'""''')
+                keyword = keyword.strip().strip('"\'“”‘’')
                 
 
                 if (keyword and 

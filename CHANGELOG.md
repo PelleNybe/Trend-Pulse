@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Bug Fixes & Type Safety
+- **Runtime `TypeError` Fixes & Guards:**
+  - Added missing `metadata` field to `DBResponse` (`InsightEngine/tools/search.py`) so `analyze_sentiment` no longer raises `TypeError`.
+  - Added safe `result.get('title')` string guards before `[:50]` slicing across `InsightEngine/agent.py`, `MediaEngine/agent.py`, and `QueryEngine/agent.py`, and guarded `None` returns from `extract_node_content()` in `ForumEngine/monitor.py`.
+- **Type Annotations & Ruff Cleanups:**
+  - Fixed inaccurate return/parameter type annotations in `ForumEngine/monitor.py`, `InsightEngine/utils/db.py`, `MediaEngine/agent.py`, `ReportEngine/agent.py`, `ReportEngine/nodes/chapter_generation_node.py`, and `ReportEngine/renderers/html_renderer.py`.
+  - Removed 26 hidden zero-width spaces (`\u200b`), duplicate imports (`F811`), duplicate set items (`B033`), misleading `.strip()` character classes (`B005`), unchained `ImportError` re-raise (`B904`), and unbound loop lambdas (`B023`).
+- Added unit test `test_db_response_accepts_metadata` in `tests/test_engines_and_tools.py`.
+
 ### Production Hardening & Performance
 - **Gunicorn + Non-Root Container (`Dockerfile`, `start_app.sh`):** Switched Docker entrypoint from Flask dev server to Gunicorn (`eventlet` worker), added non-root `appuser` (UID 1000) and container `HEALTHCHECK` against `/api/health`.
 - **Docker Compose & Kubernetes (`docker-compose.yml`, `k8s/trendpulse-deployment.yaml`):** Added `healthcheck` definitions and `service_healthy` startup ordering, updated K8s image to `ghcr.io/pellenybe/trend-pulse:latest`, and added `livenessProbe`, `readinessProbe`, resource limits, and `runAsNonRoot`.

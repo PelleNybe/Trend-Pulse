@@ -795,7 +795,8 @@ class TrendPulseAgent:
                     if result.get("published_date")
                     else ""
                 )
-                _message_parts.append(f"\n    {j}. {result['title'][:50]}...{date_info}")
+                title_preview = str(result.get("title") or "")[:50]
+                _message_parts.append(f"\n    {j}. {title_preview}...{date_info}")
             logger.info("".join(_message_parts))
         else:
             logger.info("  - No search results found")
@@ -957,7 +958,8 @@ class TrendPulseAgent:
                         if result.get("published_date")
                         else ""
                     )
-                    _message_parts.append(f"\n      {j}. {result['title'][:50]}...{date_info}")
+                    title_preview = str(result.get("title") or "")[:50]
+                    _message_parts.append(f"\n      {j}. {title_preview}...{date_info}")
                 logger.info("".join(_message_parts))
             else:
                 logger.info("    No reflection search results found")

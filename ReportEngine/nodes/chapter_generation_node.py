@@ -1281,8 +1281,7 @@ class ChapterGenerationNode(BaseNode):
             text = _get_cell_text(cell)
             header_keywords = {
                 "time", "date", "name", "type", "state", "quantity", "Amount", "Proportion", "index",
-                "platform", "channel", "source", "describe", "illustrate", "Remark", "serial number", "serial number",
-                "event", "key", "data", "support", "reaction", "market", "emotion", "node",
+                "platform", "channel", "source", "describe", "illustrate", "Remark", "serial number", "event", "key", "data", "support", "reaction", "market", "emotion", "node",
                 "Dimensions", "Main points", "Details", "Label", "Influence", "trend", "weight", "category",
                 "information", "content", "style", "Preference", "main", "user", "core", "feature",
                 "Classification", "scope", "object", "project", "stage", "cycle", "frequency", "grade",
@@ -1588,7 +1587,9 @@ class ChapterGenerationNode(BaseNode):
             if isinstance(nested, dict):
                 if "blocks" in nested:
 
-                    return self._normalize_table_cell(nested)
+                    normalized = self._normalize_table_cell(nested)
+                    if normalized is not None:
+                        return normalized
                 elif "cells" in nested:
 
                     result = self._flatten_nested_cell(nested)
@@ -1873,7 +1874,7 @@ class ChapterGenerationNode(BaseNode):
         return None, ""
 
     def _canonical_inline_mark_type(self, mark_type: Any) -> str | None:
-        """Map mark type to values ​​supported by Schema"""
+        """Map mark type to values supported by Schema"""
         if not isinstance(mark_type, str):
             return None
         normalized = mark_type.strip()

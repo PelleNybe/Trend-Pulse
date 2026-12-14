@@ -1456,8 +1456,7 @@ class HTMLRenderer:
             text = _get_cell_text(cell)
             header_keywords = {
                 "time", "date", "name", "type", "state", "quantity", "Amount", "Proportion", "index",
-                "platform", "channel", "source", "describe", "illustrate", "Remark", "serial number", "serial number",
-                "event", "key", "data", "support", "reaction", "market", "emotion", "node",
+                "platform", "channel", "source", "describe", "illustrate", "Remark", "serial number", "event", "key", "data", "support", "reaction", "market", "emotion", "node",
                 "Dimensions", "Main points", "Details", "Label", "Influence", "trend", "weight", "category",
                 "Info", "content", "style", "Preference", "main", "user", "core", "feature",
                 "Classification", "scope", "object", "project", "stage", "cycle", "frequency", "grade",
@@ -2277,7 +2276,7 @@ class HTMLRenderer:
         return new_block, trailing
 
     def _render_kpi_grid(self, block: Dict[str, Any]) -> str:
-        """Render KPI card raster, including indicator values ​​and increases and decreases"""
+        """Render KPI card raster, including indicator values and increases and decreases"""
         if self._should_skip_overview_kpi(block):
             return ""
         cards_list = []
@@ -2332,7 +2331,7 @@ class HTMLRenderer:
             return data
         for key in ("data", "chartData", "payload"):
             nested = data.get(key)
-            if self._looks_like_chart_dataset(nested):
+            if isinstance(nested, dict) and self._looks_like_chart_dataset(nested):
                 return copy.deepcopy(nested)
         return data
 
@@ -3014,7 +3013,7 @@ class HTMLRenderer:
             return None
 
         def normalize(value: Any) -> str:
-            """Unify the representation of various values ​​to facilitate the generation of stable signatures"""
+            """Unify the representation of various values to facilitate the generation of stable signatures"""
             if value is None:
                 return ""
             if isinstance(value, (int, float)):
@@ -3361,7 +3360,7 @@ class HTMLRenderer:
         return text_str.strip()
 
     def _safe_text(self, value: Any) -> str:
-        """Safe conversion of arbitrary values ​​to strings, fault-tolerant of None and complex objects"""
+        """Safe conversion of arbitrary values to strings, fault-tolerant of None and complex objects"""
         if value is None:
             return ""
         if isinstance(value, str):
@@ -3438,7 +3437,6 @@ class HTMLRenderer:
         body_font = fonts.get("body") or fonts.get("primary") or "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
         heading_font = fonts.get("heading") or fonts.get("primary") or fonts.get("secondary") or body_font
 
-        import os
         css_path = os.path.join(os.path.dirname(__file__), "template.css")
         with open(css_path, "r", encoding="utf-8") as f:
             css_template = f.read()

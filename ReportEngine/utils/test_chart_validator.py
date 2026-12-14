@@ -340,7 +340,7 @@ class TestChartRepairer:
         assert len(result.repaired_block["data"]["datasets"][0]["data"]) == 4
 
     def test_repair_string_to_number(self):
-        """Test to fix numeric values ​​of string type"""
+        """Test to fix numeric values of string type"""
         widget_block = {
             "widgetType": "chart.js/bar",
             "props": {"type": "bar"},
@@ -361,7 +361,7 @@ class TestChartRepairer:
         assert isinstance(result.repaired_block["data"]["datasets"][0]["data"][0], float)
 
     def test_repair_construct_datasets_from_values(self):
-        """Tests are constructed from the values ​​fielddatasets"""
+        """Tests are constructed from the values fielddatasets"""
         widget_block = {
             "widgetType": "chart.js/bar",
             "props": {"type": "bar"},

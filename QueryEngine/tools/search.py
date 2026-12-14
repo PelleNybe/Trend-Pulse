@@ -78,7 +78,7 @@ class TavilyResponse:
 class TavilyNewsAgency:
     """
     A client that contains a variety of dedicated news and opinion search tools.
-    Each public method is designed as a tool for the AI ​​Agent to call independently。
+    Each public method is designed as a tool for the AI Agent to call independently。
     """
 
     def __init__(self, api_key: Optional[str] = None):

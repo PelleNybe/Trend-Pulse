@@ -33,8 +33,9 @@ def _build_database_url() -> str:
     password: str = settings.DB_PASSWORD or ""
     db_name: str = settings.DB_NAME or ""
 
-    if os.getenv("DATABASE_URL"):
-        return os.getenv("DATABASE_URL")
+    database_url = os.getenv("DATABASE_URL")
+    if database_url:
+        return database_url
 
     password = quote_plus(password)
 

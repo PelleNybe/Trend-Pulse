@@ -32,8 +32,8 @@ from config import settings
 
 try:
     import requests
-except ImportError:
-    raise ImportError("requests Library not installed，Please run `pip install requests` to install。")
+except ImportError as err:
+    raise ImportError("requests Library not installed，Please run `pip install requests` to install。") from err
 
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -100,7 +100,7 @@ class AnspireResponse:
 class BochaMultimodalSearch:
     """
     A client that includes a variety of specialized multimodal search tools。
-    Each public method is designed as a tool for the AI ​​Agent to call independently。
+    Each public method is designed as a tool for the AI Agent to call independently。
     """
 
     BOCHA_BASE_URL = settings.BOCHA_BASE_URL or "https://api.bocha.cn/v1/ai-search"

@@ -304,7 +304,8 @@ class TrendPulseAgent:
             _message_parts = [f"  - turn up {len(search_results)} search results"]
             for j, result in enumerate(search_results, 1):
                 date_info = f" (Posted in: {result.get('published_date', 'N/A')})" if result.get('published_date') else ""
-                _message_parts.append(f"\n    {j}. {result['title'][:50]}...{date_info}")
+                title_preview = str(result.get('title') or '')[:50]
+                _message_parts.append(f"\n    {j}. {title_preview}...{date_info}")
             logger.info("".join(_message_parts))
         else:
             logger.info("  - Not foundSearch results")
@@ -395,7 +396,8 @@ class TrendPulseAgent:
                 logger.info(f"    turn up {len(search_results)} Reflection search results")
                 for j, result in enumerate(search_results, 1):
                     date_info = f" (Posted in: {result.get('published_date', 'N/A')})" if result.get('published_date') else ""
-                    logger.info(f"      {j}. {result['title'][:50]}...{date_info}")
+                    title_preview = str(result.get('title') or '')[:50]
+                    logger.info(f"      {j}. {title_preview}...{date_info}")
             else:
                 logger.info("    Not foundReflect on search results")
             

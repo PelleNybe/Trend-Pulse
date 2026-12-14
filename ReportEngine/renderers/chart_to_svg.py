@@ -332,7 +332,7 @@ class ChartToSVGConverter:
 
     def _ensure_visible_color(self, color: Any, default_color: str, min_alpha: float = 0.6) -> Any:
         """
-        Make sure colors are visible when rendering: avoid transparency values ​​and raise opacity that is too low
+        Make sure colors are visible when rendering: avoid transparency values and raise opacity that is too low
         """
         base_color = default_color if color in (None, "", "transparent") else color
         parsed = self._parse_color(base_color)
