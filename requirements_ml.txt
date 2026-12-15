@@ -1,14 +1,14 @@
 # Optional ML & Local Transformer Stack (install in addition to requirements.txt)
 torch>=2.15.0
-transformers>=5.24.1
+transformers>=5.27.1
 sentence-transformers>=6.3.0
 mem0ai>=2.2.1
-qdrant-client>=1.20.0
-pydantic-settings>=2.16.3
+qdrant-client>=1.20.1
+pydantic-settings>=2.16.4
 numpy>=2.5.5
 pandas>=3.1.2
 scipy>=1.18.1
-scikit-learn>=1.9.1
+scikit-learn>=1.10.0
 matplotlib>=3.11.2
 fsspec>=2026.9.0
-filelock>=4.3.2
+filelock>=4.6.1

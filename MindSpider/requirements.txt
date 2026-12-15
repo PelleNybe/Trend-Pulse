@@ -1,32 +1,32 @@
 # MindSpider Market Data, News & Sentiment Persistence Dependencies
 
 # Database Drivers & ORM
-SQLAlchemy>=2.1.9
+SQLAlchemy>=2.1.10
 pymysql>=1.2.4
 aiomysql>=0.3.2
 aiosqlite>=0.22.1
 asyncpg>=0.32.0
 psycopg2-binary>=2.9.13
-cryptography>=50.0.2
+cryptography>=51.0.1
 
 # Market Data, Feeds & Quantitative Analysis
 yfinance>=1.8.0
 pandas>=3.1.2
 numpy>=2.5.5
-scikit-learn>=1.9.1
+scikit-learn>=1.10.0
 feedparser>=6.0.14
 
 # HTTP, Parsing & Utilities
 requests>=2.34.2
 httpx>=0.29.0
 beautifulsoup4>=4.15.0
-soupsieve>=4.1.4
-lxml>=6.1.3
+soupsieve>=4.1.5
+lxml>=6.2.1
 python-dotenv>=1.2.4
-pydantic-settings>=2.16.3
-openai>=3.62.0
+pydantic-settings>=2.16.4
+openai>=3.69.1
 loguru>=0.8.0
 tenacity>=9.2.1
-tqdm>=4.70.1
-urllib3>=2.8.0
+tqdm>=4.70.2
+urllib3>=2.8.1
 certifi>=2026.11.20

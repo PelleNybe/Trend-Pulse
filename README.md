@@ -80,7 +80,7 @@ The Flask application (`app.py`) serves the unified command center (`/`) togethe
 ## Getting Started
 
 ### 1. Prerequisites
-- **Python 3.12+** (tested on Python 3.12 with `.venv`)
+- **Python 3.12+** (tested on Python 3.13 with `.venv`)
 - **Node.js 20+** (for frontend script syntax verification)
 - Optional services: **Redis** (token tracking & Pub/Sub), **PostgreSQL** or **MySQL** (or local **SQLite** for MindSpider)
 
@@ -137,7 +137,7 @@ python MindSpider/main.py --status
 
 ### 4. Production & Containerized Deployment
 
-Set `SECRET_KEY`, `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, and `CORS_ALLOWED_ORIGINS` (your production domain, e.g. `https://trendpulse.example.com`) in `.env`, then start via Docker Compose (runs Gunicorn + `eventlet` as non-root `appuser` with container healthchecks):
+Set `SECRET_KEY`, `POSTGRES_PASSWORD`, `ADMIN_API_KEY`, and `CORS_ALLOWED_ORIGINS` (your production domain, e.g. `https://trendpulse.example.com`) in `.env`, then start via Docker Compose (runs Gunicorn `gthread` + `simple-websocket` as non-root `appuser` with container healthchecks):
 
 ```bash
 docker compose up -d --build

@@ -38,7 +38,7 @@ HOST="${HOST:-0.0.0.0}"
 PORT="${PORT:-5000}"
 
 if [ "${PRODUCTION:-0}" = "1" ] && [ -x ".venv/bin/gunicorn" ]; then
-    exec .venv/bin/gunicorn --worker-class eventlet --workers 1 --bind "${HOST}:${PORT}" --timeout 120 --graceful-timeout 30 --access-logfile - --error-logfile - app:app
+    exec .venv/bin/gunicorn --worker-class gthread --workers 1 --threads 8 --bind "${HOST}:${PORT}" --timeout 120 --graceful-timeout 30 --access-logfile - --error-logfile - app:app
 else
     "$PYTHON_BIN" app.py > app_run.log 2>&1 &
     echo "TrendPulse started (PID $!), logging to app_run.log"
