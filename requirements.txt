@@ -21,7 +21,7 @@ PyYAML>=6.0.5
 requests>=2.34.2
 httpx>=0.29.0
 beautifulsoup4>=4.15.0
-soupsieve>=4.1.5
+soupsieve>=4.1.6
 feedparser>=6.0.14
 playwright>=1.66.0
 
