@@ -11,4 +11,4 @@ scipy>=1.18.1
 scikit-learn>=1.10.0
 matplotlib>=3.11.2
 fsspec>=2026.9.0
-filelock>=4.6.1
+filelock>=4.7.0
