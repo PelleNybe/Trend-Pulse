@@ -23,7 +23,7 @@ httpx>=0.29.0
 beautifulsoup4>=4.15.0
 soupsieve>=4.1.5
 feedparser>=6.0.14
-playwright>=1.66.0
+playwright>=1.66.1
 
 # LLM, Search & Agentic Memory
 openai>=3.69.1
