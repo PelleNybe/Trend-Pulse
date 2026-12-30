@@ -10,7 +10,7 @@ psycopg2-binary>=2.9.13
 cryptography>=51.0.1
 
 # Market Data, Feeds & Quantitative Analysis
-yfinance>=1.8.0
+yfinance>=1.9.0
 pandas>=3.1.2
 numpy>=2.5.5
 scikit-learn>=1.10.0
