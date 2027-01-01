@@ -61,7 +61,7 @@ filelock>=4.7.0
 h2>=4.4.1
 hpack>=4.2.0
 idna>=3.22
-Pygments>=2.21.0
+Pygments>=2.21.1
 setuptools>=84.2.1
 urllib3>=2.8.1
 
