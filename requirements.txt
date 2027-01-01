@@ -6,7 +6,7 @@ gunicorn>=27.0.1
 simple-websocket>=1.1.0
 python-socketio>=5.20.0
 python-engineio>=4.15.3
-streamlit>=1.68.0
+streamlit>=1.69.0
 
 # Configuration, Logging & Utilities
 pydantic-settings>=2.16.4
