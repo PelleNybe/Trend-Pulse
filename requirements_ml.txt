@@ -1,5 +1,5 @@
 # Optional ML & Local Transformer Stack (install in addition to requirements.txt)
-torch>=2.15.0
+torch>=2.16.0
 transformers>=5.27.1
 sentence-transformers>=6.3.0
 mem0ai>=2.2.1
